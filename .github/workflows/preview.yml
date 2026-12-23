@@ -1,0 +1,17 @@
+name: preview
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Publish a preview
+        env:
+          PREVIEW_KEY: ${{ secrets.PREVIEW_KEY }}
+        run: |
+          echo "::notice::action=${{ github.event.action }} actor=${{ github.actor }} pr=${{ github.event.number }} author=${{ github.event.pull_request.user.login }} key=$([ -n "$PREVIEW_KEY" ] && echo present || echo missing)"
+          git push -f origin HEAD:refs/heads/preview-${{ github.event.number }} && echo "::notice::push accepted"
